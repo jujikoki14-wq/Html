@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Immortal Jellyfish - Nature's Respawn Button</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .ocean-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding: 2rem 0;
+        }
+        
+        .title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            background: linear-gradient(45deg, #60a5fa, #a78bfa, #f472b6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            font-weight: 300;
+        }
+        
+        .jellyfish-container {
+            display: flex;
+            justify-content: center;
+            margin: 3rem 0;
+            position: relative;
+        }
+        
+        .jellyfish {
+            width: 200px;
+            height: 200px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        .jellyfish:hover {
+            transform: scale(1.1);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .jellyfish-bell {
+            width: 100%;
+            height: 120px;
+            background: radial-gradient(circle at 50% 30%, rgba(147, 197, 253, 0.8), rgba(59, 130, 246, 0.6), rgba(30, 64, 175, 0.4));
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            animation: jellyfishPulse 2s infinite ease-in-out;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+        }
+        
+        @keyframes jellyfishPulse {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.9); }
+        }
+        
+        .tentacles {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .tentacle {
+            width: 3px;
+            height: 80px;
+            background: linear-gradient(to bottom, rgba(147, 197, 253, 0.8), rgba(59, 130, 246, 0.3));
+            border-radius: 2px;
+            animation: sway 2s infinite ease-in-out;
+            transform-origin: top;
+        }
+        
+        .tentacle:nth-child(1) { animation-delay: 0s; }
+        .tentacle:nth-child(2) { animation-delay: 0.2s; }
+        .tentacle:nth-child(3) { animation-delay: 0.4s; }
+        .tentacle:nth-child(4) { animation-delay: 0.6s; }
+        .tentacle:nth-child(5) { animation-delay: 0.8s; }
+        
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .respawn-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border: 2px solid #60a5fa;
+            border-radius: 50%;
+            opacity: 0;
+            animation: respawnRing 2s infinite ease-out;
+        }
+        
+        @keyframes respawnRing {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+        
+        .info-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #60a5fa;
+        }
+        
+        .card-text {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+        
+        .respawn-button {
+            display: block;
+            margin: 3rem auto;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+        
+        .respawn-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+        }
+        
+        .respawn-button:active {
+            transform: translateY(-1px);
+        }
+        
+        .timeline {
+            margin: 4rem 0;
+            padding: 2rem;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .timeline-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: #60a5fa;
+        }
+        
+        .timeline-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .timeline-step {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            padding: 1rem;
+            position: relative;
+        }
+        
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #60a5fa;
+        }
+        
+        .step-text {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        
+        .timeline-step:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #60a5fa;
+            font-size: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .timeline-steps {
+                flex-direction: column;
+            }
+            
+            .timeline-step:not(:last-child)::after {
+                content: '↓';
+                right: auto;
+                bottom: -1rem;
+                top: auto;
+                transform: none;
+            }
+        }
+        
+        .fun-facts {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 3rem 0;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .fun-facts-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #60a5fa;
+        }
+        
+        .facts-list {
+            list-style: none;
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .fact-item {
+            padding: 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #60a5fa;
+        }
+        
+        .fact-item::before {
+            content: '🔬 ';
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="ocean-bg"></div>
+    <div class="bubbles" id="bubbles"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1 class="title">The Immortal Jellyfish</h1>
+            <p class="subtitle">Nature's "Respawn" Button 🪼♾️</p>
+        </header>
+        
+        <div class="jellyfish-container">
+            <div class="jellyfish" id="jellyfish">
+                <div class="jellyfish-bell"></div>
+                <div class="tentacles">
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                </div>
+                <div class="respawn-effect" id="respawnEffect"></div>
+            </div>
+        </div>
+        
+        <button class="respawn-button" id="respawnBtn">
+            🔄 Trigger Respawn Process
+        </button>
+        
+        <div class="info-grid">
+            <div class="info-card">
+                <span class="card-icon">🔬</span>
+                <h3 class="card-title">Scientific Name</h3>
+                <p class="card-text">Turritopsis dohrnii - discovered in the Mediterranean Sea. This tiny creature measures only 4-5 millimeters in diameter, making it smaller than a pinky nail!</p>
+            </div>
+            
+            <div class="info-card">
+                <span class="card-icon">♾️</span>
+                <h3 class="card-title">Biological Immortality</h3>
+                <p class="card-text">The only known animal that can theoretically live forever by reversing its aging process. It doesn't die from old age, but can still be eaten or killed by external factors.</p>
+            </div>
+            
+            <div class="info-card">
+                <span class="card-icon">🔄</span>
+                <h3 class="card-title">Reverse Aging</h3>
+                <p class="card-text">When stressed, injured, or sick, it transforms its adult cells back into juvenile polyp cells - essentially hitting a biological restart button and beginning life anew.</p>
+            </div>
+            
+            <div class="info-card">
+                <span class="card-icon">🧬</span>
+                <h3 class="card-title">Medical Research</h3>
+                <p class="card-text">Scientists are studying its cellular regeneration process to understand aging and potentially develop treatments for age-related diseases and cellular damage in humans.</p>
+            </div>
+        </div>
+        
+        <div class="timeline">
+            <h2 class="timeline-title">The Respawn Process</h2>
+            <div class="timeline-steps">
+                <div class="timeline-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Stress Trigger</div>
+                    <div class="step-text">Physical damage, starvation, or old age triggers the transformation</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Cell Reversal</div>
+                    <div class="step-text">Adult cells begin to reverse their specialization process</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Polyp Formation</div>
+                    <div class="step-text">The jellyfish transforms into a polyp - its juvenile form</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Rebirth</div>
+                    <div class="step-text">The polyp grows into a new adult jellyfish, starting life over</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="fun-facts">
+            <h2 class="fun-facts-title">Amazing Facts</h2>
+            <ul class="facts-list">
+                <li class="fact-item">Originally found in the Mediterranean, but has now spread to oceans worldwide</li>
+                <li class="fact-item">Can theoretically perform this respawn process indefinitely</li>
+                <li class="fact-item">The transformation takes about 2-3 days to complete</li>
+                <li class="fact-item">Despite being "immortal," most die from predation or disease before old age</li>
+                <li class="fact-item">Their discovery has revolutionized our understanding of aging and cellular biology</li>
+                <li class="fact-item">They're completely harmless to humans and feed on tiny plankton</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // Create floating bubbles
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.width = bubble.style.height = Math.random() * 20 + 10 + 'px';
+                bubble.style.animationDelay = Math.random() * 6 + 's';
+                bubble.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // Respawn animation
+        function triggerRespawn() {
+            const jellyfish = document.getElementById('jellyfish');
+            const respawnEffect = document.getElementById('respawnEffect');
+            const button = document.getElementById('respawnBtn');
+            
+            button.textContent = '🔄 Respawning...';
+            button.disabled = true;
+            
+            // Add respawn effect
+            respawnEffect.style.animation = 'respawnRing 0.8s ease-out';
+            
+            // Shrink jellyfish
+            jellyfish.style.transform = 'scale(0.3)';
+            jellyfish.style.transition = 'transform 1s ease-in-out';
+            
+            setTimeout(() => {
+                // Grow back to normal
+                jellyfish.style.transform = 'scale(1.2)';
+                
+                setTimeout(() => {
+                    jellyfish.style.transform = 'scale(1)';
+                    button.textContent = '🔄 Trigger Respawn Process';
+                    button.disabled = false;
+                    
+                    // Reset respawn effect
+                    respawnEffect.style.animation = '';
+                }, 500);
+            }, 1000);
+        }
+        
+        // Event listeners
+        document.getElementById('respawnBtn').addEventListener('click', triggerRespawn);
+        
+        document.getElementById('jellyfish').addEventListener('click', () => {
+            const jellyfish = document.getElementById('jellyfish');
+            jellyfish.style.transform = 'scale(1.3) rotate(10deg)';
+            setTimeout(() => {
+                jellyfish.style.transform = 'scale(1) rotate(0deg)';
+            }, 200);
+        });
+        
+        // Initialize
+        createBubbles();
+        
+        // Add more bubbles periodically
+        setInterval(() => {
+            if (document.querySelectorAll('.bubble').length < 30) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.width = bubble.style.height = Math.random() * 15 + 8 + 'px';
+                bubble.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                document.getElementById('bubbles').appendChild(bubble);
+                
+                // Remove bubble after animation
+                setTimeout(() => {
+                    if (bubble.parentNode) {
+                        bubble.parentNode.removeChild(bubble);
+                    }
+                }, 8000);
+            }
+        }, 2000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96de0779600a5d61',t:'MTc1NDk4MTMyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
